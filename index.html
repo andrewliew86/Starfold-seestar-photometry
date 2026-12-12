@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starfold · Seestar photometry</title>
+<style>
+[hidden]{display:none!important}#name{max-width:75%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}#chart{cursor:crosshair}#sky canvas{pointer-events:none}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#162e40;font:14px Arial,sans-serif}main{max-width:1390px;margin:auto;padding:0 4% 40px}header,nav,.row,.tools,button,.brand{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{height:78px;border-bottom:1px solid #dce3e7}.brand{font-size:24px;font-weight:bold;letter-spacing:-1px}.brand small{border-left:1px solid #ccd6db;padding:5px 14px;font:14px Arial;letter-spacing:0}small,p,label,footer{color:#586e7e;line-height:1.55}small{font-size:13px}button,select,input{font:inherit;color:inherit;border:1px solid #d4dee4;border-radius:9px;background:white;padding:10px 14px;cursor:pointer}button{font-weight:600;justify-content:center}button:hover,select:hover{border-color:#00857e}.primary{background:#007c75;color:white;border-color:transparent}h1{font-size:32px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:18px;letter-spacing:-.4px;margin:0}#intro{margin:30px 0 22px}.badge{color:#80500f;background:#ffedcd;padding:5px 9px;font-size:12px;border-radius:6px;vertical-align:middle;letter-spacing:0}section,article,details{background:white;border:1px solid #dfe6ea;border-radius:16px;box-shadow:0 2px 4px #132c4304}section{display:grid;grid-template-columns:repeat(4,1fr);padding:21px 0}section div{padding:0 24px;border-right:1px solid #e5ebee}section div:last-child{border:0}strong{display:block;font-size:26px;letter-spacing:-.8px;margin:7px 0}strong span{font-size:15px;letter-spacing:0}nav{gap:26px;border-bottom:1px solid #d6dfe5;margin:16px 0 20px}nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;color:#607282;padding:15px 2px}nav .on{color:#007871;border-color:currentColor}#grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(270px,1fr);gap:20px}article,details{padding:22px}#chart{width:100%;height:322px;display:block;touch-action:pan-y}#plot{position:relative}#tip{position:absolute;pointer-events:none;background:#102e41;color:white;padding:8px;border-radius:6px;font-size:12px;white-space:pre}#legend{margin:16px 0 5px;font-size:13px;color:#496276}#sky{background:radial-gradient(ellipse at 70% 120%,#295475,transparent 62%),linear-gradient(120deg,#0b1b30,#122a48);color:white;position:relative;height:191px;overflow:hidden;border:0}#sky canvas{position:absolute;inset:0;width:100%;height:100%}#sky .row,#sky small{position:relative;color:#dceaf9}#sky button{background:#ffffff15;color:white;border:1px solid #ffffff40;padding:6px;width:31px}#sky small{position:absolute;bottom:14px;left:20px}aside{display:grid;gap:16px;align-content:start}#story{background:#e6f5f1;border-color:#c8e9df;color:#105954}#story p{color:#285653;margin-bottom:0}details{margin:18px 0}summary{cursor:pointer;font-weight:bold}label{display:grid;gap:4px}input{width:112px}.tools{flex-wrap:wrap}details .tools{align-items:end;margin-top:18px}footer{font-size:13px}dialog{border:0;border-radius:16px;color:inherit;padding:28px;width:min(460px,95%)}dialog::backdrop{background:#10273877}#drop{display:block;border:2px dashed #96bbb9;padding:26px;text-align:center;border-radius:10px;background:#effaf7}#file{width:100%}#error{color:#a34317}select{max-width:220px}#custom{margin-top:10px}svg{flex-shrink:0}
+@media(max-width:900px){#grid{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.brand small{display:none}section div{padding:0 14px}}
+@media(max-width:650px){.row,header{flex-wrap:wrap}header{height:auto;padding:12px 0}.brand{font-size:19px}button,select{padding:9px;font-size:13px}section,aside{grid-template-columns:1fr 1fr;row-gap:20px}aside{grid-template-columns:1fr}section div:nth-child(2){border:0}strong{font-size:22px}nav{gap:12px;justify-content:space-between}nav svg{display:none}article{padding:14px}.tools{gap:6px}#intro{margin-top:20px}h1{font-size:27px}}
+</style>
+<main><header><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#007c75"/><path fill="white" d="M20 4Q21 19 36 20Q21 21 20 36Q19 21 4 20Q19 19 20 4"/><circle cx="30" cy="10" r="2" fill="#aef7d7"/></svg>Starfold<small>Seestar photometry</small></div><div class="tools"><button id="save">↓ Export</button><button id="upload" class="primary">↑ Import CSV</button></div></header>
+<div class="row" id="intro"><div><h1>Variable star analysis</h1><small id="source"></small></div><div class="tools"><select id="target" aria-label="Target"></select><select id="night" aria-label="Session"></select></div></div>
+<section id="stats"></section>
+<nav><button class="on">Light curve</button><button>Periodogram</button><button>Phase fold</button></nav>
+<div id="grid"><article><div class="row"><h2 id="title"></h2><select id="bin" aria-label="Median bin"><option value="3">3 min median</option><option value="1">1 min median</option><option value="5">5 min median</option><option value="0">Raw only</option></select></div><div id="custom" hidden>Fold at <input id="period" type="number" min=".001" step="any" aria-label="Fold period"> min <button id="reset" style="display:inline">Use peak</button></div><div id="legend"></div><div id="plot"><canvas id="chart"></canvas><div hidden id="tip"></div></div><small id="hint"></small></article>
+<aside><article id="sky"><canvas id="star"></canvas><div class="row"><b id="name"></b><button id="pause" aria-label="Pause or play animation">Ⅱ</button></div><small id="clock"></small></article><article id="story"><h2>✧ &nbsp;What this means</h2><p id="explain"></p></article></aside></div>
+<details id="settings"><summary>Analysis settings &amp; data quality</summary><div class="tools"><label>Min SNR<input id="sn" type="number" value="20" min="0"></label><label>Max error (mag)<input id="err" type="number" value="0.3" step="any"></label><label>Min period (min)<input id="lo" value="41.14" type="number" step="any"></label><label>Max period (min)<input id="hi" value="144" type="number" step="any"></label><button class="primary" id="apply">Apply settings</button></div><p id="quality"></p><p>Times use exposure midpoints in Julian days. Sessions follow the date in EXP start, or UTC if missing. The weighted Lomb–Scargle search fits a sine wave with a separate baseline per date. Smaller magnitude errors carry more weight. Phase zero is the first retained observation. Folding removes fitted date offsets.</p><p>Choose a range that suits your star. Separate date baselines can hide slow changes. Gaps can create competing peaks, and the strongest peak may be a harmonic. Power measures fit, not the probability that a period is real. The animated star illustrates the fitted wave with exaggerated contrast.</p></details>
+<footer>Processed locally in your browser · No observations are uploaded. <span id="status" role="status"></span></footer>
+<dialog id="modal"><div class="row"><h2>Import Seestar photometry</h2><button id="close" aria-label="Close">×</button></div><p>Select one or more Magnitude_*.csv files together. Your files stay in this browser. Each import replaces the current data.</p><label id="drop">Drop CSV files here or browse<input type="file" id="file" multiple accept=".csv,text/csv"></label><p>Required columns include Name, EXP start(JD), EXP end(JD), Mag(obs), Mag(err) and SNR.</p><p id="error" role="alert"></p><button id="demo">Load simulated SX Phe</button></dialog></main>
+<script>
+const $=id=>document.getElementById(id),val=id=>Number($(id).value),put=(id,s)=>$(id).textContent=s
+let data=[],rows=[],scan=[],best,fit,tab=0,sample=true,files=0,points=[],span,groups,base,phase=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const tau=2*Math.PI,fmt=(x,n=2)=>x.toFixed(n),buttons=[...document.querySelectorAll('nav button')]
+buttons.forEach((b,i)=>{b.innerHTML='<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="'+['M1 11h4l3-8 4 14 3-8 2 2h2','M2 17V9m5 8V3m5 14v-6m5 6V6','M1 10Q5 -4 10 10T19 10M1 10Q5 24 10 10T19 10'][i]+'"/></svg>'+b.textContent;b.onclick=()=>{tab=i;render()}})
+function options(id,a){$(id).replaceChildren(...a.map(x=>new Option(x,x)))}
+function init(a,d,n){data=a;sample=d;files=n;options('target',[...new Set(a.map(r=>r.name))]);if(a.some(r=>r.name==='SX Phe'))$('target').value='SX Phe';tab=0;choose();$('modal').close()}
+function choose(){options('night',['All sessions',...new Set(data.filter(r=>r.name===$('target').value).map(r=>r.date).sort())]);run()}
+function demo(){let seed=43,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+init(Array.from({length:360},(_,i)=>{let t=i*.7;return {name:'SX Phe',date:'2026-10-03',jd:2461316+t/1440,y:7.32-.22*Math.sin(t*tau/79.2-.65)-.045*Math.sin(t*tau/39.6)+(rand()+rand()-1)*.134,e:.04+rand()*.03,s:25+rand()*50}}),true,1)}
+function parse(s){
+const lines=s.trim().split(/\r?\n/),ix=lines.findIndex(l=>/Mag\(obs\)/i.test(l))
+if(ix<0)throw Error('Missing Mag(obs). Choose a magnitude export.')
+const sep=lines[ix].includes(';')?';':lines[ix].includes('\t')?'\t':','
+function split(l){return l.split(new RegExp(sep+'(?=(?:[^"]*"[^"]*")*[^"]*$)')).map(x=>x.trim().replace(/^"|"$/g,'').trim())}
+const h=split(lines[ix]).map(x=>x.toLowerCase().replace(/\s/g,'')),idx=['name','expstart(jd)','expend(jd)','mag(obs)','mag(err)','snr','expstart'].map(x=>h.indexOf(x))
+if(idx.slice(0,6).includes(-1))throw Error('Check the required column names below the file picker.')
+return lines.slice(ix+1).filter(l=>l.trim()).map(l=>{let a=split(l),[name,b,c,y,e,s,d]=idx.map(i=>a[i]),num=x=>x?Number(x.replace(',','.')):NaN,jd=(num(b)+num(c))/2
+return {name:name||'Unnamed',jd:num(c)>=num(b)?jd:NaN,date:d?.slice(0,10)|| (jd>2e6&&jd<3e6?new Date((jd-2440587.5)*864e5).toISOString().slice(0,10):'Unknown'),y:num(y),e:num(e),s:num(s)}})}
+let skipped=0
+async function load(list){
+  try{
+    const selected=Array.from(list)
+    let a=[],empty=0
+    for(const f of selected){
+      const contents=await f.text()
+      if(!contents.trim()){empty++;continue}
+      try{a=a.concat(parse(contents))}catch(e){throw Error(f.name+' — '+e.message)}
+    }
+    if(!a.length && empty===selected.length)throw Error('Choose a non-empty Seestar magnitude CSV.')
+    if(!a.some(r=>Number.isFinite(r.jd+r.y+r.e+r.s)))throw Error('No complete numeric observations found.')
+    skipped=empty
+    init(a,false,selected.length-empty)
+  }catch(e){put('error',e.message)}
+  $('file').value=''
+}
+$('file').onchange=e=>load(e.target.files);$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();load(e.dataTransfer.files)}
+$('upload').onclick=()=>{put('error','');$('modal').showModal()};$('close').onclick=()=>$('modal').close();$('demo').onclick=demo;$('target').onchange=choose;$('night').onchange=run;$('apply').onclick=run;$('bin').onchange=render
+</script>
+<script>
+function solve(f){
+let cc=0,ss=0,cs=0,cy=0,sy=0
+for(let g of groups){
+let c=0,s=0
+for(let r of g){let a=tau*f*r.t,x=Math.cos(a),z=Math.sin(a),w=r.w;c+=w*x;s+=w*z;cc+=w*x*x;ss+=w*z*z;cs+=w*x*z;cy+=x*r.dy;sy+=z*r.dy}
+cc-=c*c/g.w;ss-=s*s/g.w;cs-=c*s/g.w;g.c=c/g.w;g.s=s/g.w}
+let det=cc*ss-cs*cs
+if(det<=1e-10*(cc+ss)**2||!det)return {f,p:0,a:0,b:0}
+let a=(ss*cy-cs*sy)/det,b=(cc*sy-cs*cy)/det
+return {f,a,b,p:Math.min(1,Math.max(0,(cy*a+sy*b)/base))}}
+function run(){
+if(!(val('lo')>0&&val('hi')>val('lo')&&val('sn')>=0&&val('err')>0))return alert('Use positive periods in increasing order, a positive error limit and nonnegative SNR.')
+let a=data.filter(r=>r.name===$('target').value&&(!$('night').selectedIndex||r.date===$('night').value)),seen=new Set()
+rows=a.filter(r=>Number.isFinite(r.jd+r.y+r.s+r.e)&&r.jd>0&&r.s>=val('sn')&&r.e>0&&r.e<val('err')&&!seen.has(r.jd)&&seen.add(r.jd)).sort((a,b)=>a.jd-b.jd)
+put('source',(sample?'Simulated example · ':files+' CSV'+(files>1?'s':'')+' · '+(skipped?skipped+' empty skipped · ':''))+rows.length+' of '+a.length+' observations retained')
+put('quality',(a.length-rows.length)+' rows excluded for invalid values, duplicate midpoints or quality limits. Error must be above zero and below the limit.')
+put('name',$('target').value);best=fit=null;scan=[];span=0
+let map=new Map()
+for(let r of rows){r.t=r.jd-rows[0].jd;span=r.t;r.w=1/r.e**2;if(!map.has(r.date))map.set(r.date,[]);map.get(r.date).push(r)}
+groups=[...map.values()];base=0
+for(let g of groups){g.w=g.reduce((v,r)=>v+r.w,0);g.m=g.reduce((v,r)=>v+r.w*r.y,0)/g.w;for(let r of g){r.dy=r.w*(r.y-g.m);base+=r.dy*(r.y-g.m)}}
+let low=1440/val('hi'),high=1440/val('lo'),needed=Math.max(1200,Math.ceil(12*span*(high-low))),n=Math.min(needed,50000,Math.floor(2e7/Math.max(1,rows.length)))
+put('status','')
+if(rows.length>=groups.length+5&&base>1e-12&&n>=100){
+for(let i=0;i<=n;i++){let x=solve(low+(high-low)*i/n);scan.push(x);if(x.p>0&&(!best||x.p>best.p))best=x}
+if(n<needed)put('status','Coarse frequency grid. Narrow the period range or select one session to refine the peak.')
+}
+$('period').value=best?fmt(1440/best.f,6):''
+let ys=rows.map(r=>r.y).sort((a,b)=>a-b),range=ys.at(-1)-ys[0]
+$('stats').innerHTML=[['Observations',rows.length,groups.length+' session'+(groups.length===1?'':'s')],['Time span',fmt(span*24,1)+' <span>h</span>','First to last exposure'],['Brightness range',rows.length?fmt(range)+' <span>mag</span>':'—','Observed peak to peak'],['Candidate period',best?fmt(1440/best.f)+' <span>min</span>':'—',best?fmt(best.f)+' cycles/day':'No reliable fit']].map(([k,v,s])=>'<div><small>'+k+'</small><strong>'+v+'</strong><small>'+s+'</small></div>').join('')
+fold()}
+function fold(){fit=null
+if(best&&val('period')>0){fit=solve(1440/val('period'));let m=groups.reduce((a,g)=>a+g.m,0)/groups.length
+for(let g of groups)for(let r of g){r.phase=r.t*fit.f%1;r.corrected=r.y-g.m+g.c*fit.a+g.s*fit.b+m}}
+render()}
+$('period').onchange=fold;$('reset').onclick=()=>{$('period').value=fmt(1440/best.f,6);fold()}
+function render(){
+buttons.forEach((b,i)=>b.classList.toggle('on',i===tab))
+$('bin').hidden=!!tab;$('custom').hidden=tab!==2||!best
+put('title',['Brightness over time','Period search','Cycles overlaid'][tab])
+$('legend').innerHTML=['<b style="color:#009c99">●</b> Observations'+(val('bin')?' &nbsp; &nbsp; <b style="color:#ec8041">━</b> Median':''),'<b style="color:#008e89">━</b> Weighted power &nbsp; <b style="color:#ec8041">●</b> Strongest peak','<b style="color:#008e89">●</b> Corrected observations · Two repeats'][tab]
+put('hint',['Brighter points sit higher. Lower magnitudes mean more light.','Select a frequency on the curve to fold at that period.','Each dot appears twice so you can see where cycles join.'][tab])
+let msg='Too few usable readings or too little variation to fit a cycle. Check the quality filters.'
+if(best){
+let p=1440/best.f, competitor=scan.find((x,i)=>x.p>.9*best.p&&Math.abs(x.f-best.f)*span>0.8&&x.p>scan[i-1]?.p&&x.p>=scan[i+1]?.p)
+msg=['The strongest repeating pattern takes about '+fmt(p,1)+' minutes. Your observations span '+fmt(span*best.f,1)+' possible cycles, including any gaps.','A wave at '+fmt(best.f)+' cycles per day explains '+fmt(best.p*100,1)+'% of the weighted variation after session offsets. Taller peaks mean a closer fit.',fit?'Each observation is placed by how far it falls into a '+fmt(1440/fit.f,2)+'-minute cycle. A narrow, repeating band supports this period. Scattered dots give weaker evidence.':'Enter a positive period.'][tab]
+msg+=' '+(best===scan[0]||best===scan.at(-1)?'The peak hits the search boundary. Widen the range.':span*best.f<3?'Fewer than three cycles fit in this span. Collect a longer run.':competitor?'Another peak near '+fmt(1440/competitor.f,1)+' minutes fits almost as well.':best.p<.2?'The wave accounts for little of the variation.':'Check another night before treating this as the true period.')
+}
+put('explain',msg);draw()}
+function canvas(id){let el=$(id),w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio;el.width=w*d;el.height=h*d;let c=el.getContext('2d');c.scale(d,d);return [c,w,h]}
+function draw(){
+let [c,w,h]=canvas('chart'),l=57,b=h-48,W=w-l-16,H=b-14
+points=[];$('tip').hidden=true;c.fillStyle='#536b7a';c.font='12px Arial'
+if(!rows.length||tab===1&&!best||tab===2&&!fit){c.fillText('No data to plot. Check settings.',15,80);return}
+let a=tab===1?scan.map(r=>[r.f,r.p]):tab===2?rows.flatMap(r=>[[r.phase,r.corrected],[r.phase+1,r.corrected]]):rows.map(r=>[r.t*1440,r.y])
+let x0=tab===1?a[0][0]:0,x1=tab===2?2:a.at(-1)[0]||1,min=Infinity,max=-Infinity
+for(let [,y] of a){min=Math.min(min,y);max=Math.max(max,y)}
+let pad=Math.max(.01,(max-min)*.1),y0=tab===1?Math.max(.01,max*1.08):min-pad,y1=tab===1?0:max+pad
+let X=x=>l+W*(x-x0)/(x1-x0),Y=y=>14+H*(y-y0)/(y1-y0)
+c.textAlign='right'
+for(let i=0;i<=5;i++){let y=14+i*H/5;c.fillStyle='#e2e9ed';c.fillRect(l,y,W,1);c.fillStyle='#546b7a';c.fillText(fmt(y0+i*(y1-y0)/5),l-8,y+4)}
+c.textAlign='center';let ticks=w<480?4:8
+for(let i=0;i<=ticks;i++)c.fillText(+fmt(x0+i*(x1-x0)/ticks,tab===2?2:x1>50?0:1),l+i*W/ticks,b+20)
+c.fillText(['Minutes since first observation','Frequency (cycles/day)','Phase (cycles)'][tab],l+W/2,h-3)
+c.save();c.translate(12,14+H/2);c.rotate(-Math.PI/2);c.fillText(['Magnitude','Power','Adjusted mag'][tab],0,0);c.restore()
+function dot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(X(x),Y(y),r,0,tau);c.fill()}
+c.beginPath()
+for(let [x,y] of a){points.push([X(x),Y(y),x,y]);if(tab===1)c.lineTo(X(x),Y(y));else dot(x,y,2.45,'#009c9999')}
+if(tab===1){c.strokeStyle='#008c86';c.lineWidth=2;c.stroke();dot(best.f,best.p,5,'#ec8041')}
+if(tab===0&&val('bin')){
+let m=new Map(),k=val('bin')
+for(let [x,y] of a){let j=Math.floor(x/k);if(!m.has(j))m.set(j,[]);m.get(j).push([x,y])}
+let last=-2;c.beginPath()
+for(let [j,g] of m){let x=g.reduce((s,r)=>s+r[0],0)/g.length,v=g.map(r=>r[1]).sort((a,b)=>a-b),y=(v[Math.floor(v.length/2)]+v[Math.floor((v.length-1)/2)])/2
+if(j===last+1)c.lineTo(X(x),Y(y));else c.moveTo(X(x),Y(y));last=j}
+c.strokeStyle='#ed803c';c.lineWidth=2.4;c.stroke()}}
+function near(e){let d=Infinity,out;for(let p of points){let v=(e.offsetX-p[0])**2+(tab===1?0:(e.offsetY-p[1])**2);if(v<d){d=v;out=p}}return d<400?out:null}
+$('chart').onpointermove=e=>{let p=near(e),t=$('tip');t.hidden=!p;if(p){t.style.left=Math.max(0,Math.min(p[0]+6,$('chart').clientWidth-145))+'px';t.style.top=Math.max(0,p[1]-42)+'px';t.textContent=fmt(p[2],3)+[' min',' cycles/day',' phase'][tab]+'\n'+(tab===1?fmt(1440/p[2])+' min · ':'')+fmt(p[3],3)+(tab===1?' power':' mag')}}
+$('chart').onpointerleave=()=>$('tip').hidden=true
+$('chart').onclick=e=>{let p=near(e);if(tab===1&&p){$('period').value=fmt(1440/p[2],6);tab=2;fold()}}
+</script>
+<script>
+$('save').onclick=()=>{
+if(!rows.length)return alert('No retained observations.')
+let link=document.createElement('a')
+link.download=(sample?'simulated-':'')+(tab===1?'periodogram.csv':'observations.csv')
+let lines=tab===1?[['cycles_per_day','period_min','power'],...scan.map(x=>[x.f,1440/x.f,x.p])]:[['JD_mid','Mag(obs)','Mag(err)','SNR','elapsed_min','fold_period_min','phase','corrected_mag'],...rows.map(r=>[r.jd,r.y,r.e,r.s,r.t*1440,fit?1440/fit.f:'',fit?r.phase:'',fit?r.corrected:''])]
+link.href=URL.createObjectURL(new Blob([lines.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+let sky,then=0
+function animate(now){
+requestAnimationFrame(animate);if(now-then<40)return
+if(playing)phase=(phase+Math.min(now-then,100)/8000)%1;then=now
+let [c,w,h]=sky;c.clearRect(0,0,w,h)
+for(let i=1;i<210;i++){c.fillStyle='rgba(220,239,255,'+(.18+i%7*.09)+')';c.fillRect(w*(Math.sin(i*57)*.5+.5),h*(i*.618%1),i%11?1:2,1.3)}
+let f=tab===2?fit:best,q=f?-(f.a*Math.cos(phase*tau)+f.b*Math.sin(phase*tau))/(Math.hypot(f.a,f.b)||1):0
+c.save();c.translate(w/2,h*.51)
+let r=21+q*4,g=c.createRadialGradient(0,0,0,0,0,r*4)
+for(let [s,k] of [[0,'#ffffff'],[.19,'#fffde8'],[.245,'#ffe4ac'],[.26,'#ffbd69bb'],[.38,'#ffac5466'],[.69,'#ff98551f'],[1,'#ff8a4400']])g.addColorStop(s,k)
+c.fillStyle=g;c.fillRect(-120,-120,240,240);c.rotate(-.24);c.strokeStyle='#f5e8ca66';c.lineWidth=.8;c.beginPath();c.ellipse(0,0,92,32,0,0,tau);c.stroke();c.fillStyle='#fff6d2';c.beginPath();c.arc(92*Math.cos(phase*tau),32*Math.sin(phase*tau),3,0,tau);c.fill();c.restore()
+put('clock',f?'Model phase '+fmt(phase)+' · '+fmt(1440/f.f,1)+' min cycle':'No cycle fitted')}
+$('pause').onclick=()=>{playing=!playing;put('pause',playing?'Ⅱ':'▶')}
+if(!playing)put('pause','▶')
+function resize(){sky=canvas('star');draw()}
+window.onresize=resize;demo();resize();requestAnimationFrame(animate)
+</script></html>
